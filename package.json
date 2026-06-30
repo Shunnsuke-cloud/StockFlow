@@ -3,9 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-  "dev": "vite dev",
+  "dev": "vite",
+  "dev:api": "wrangler dev",
   "build": "vite build",
-  "preview": "npm run build && vite preview",
+  "preview": "vite preview",
   "deploy": "npm run build && wrangler deploy",
   "test": "vitest",
   "cf-typegen": "wrangler types"
