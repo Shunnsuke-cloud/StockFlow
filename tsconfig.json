@@ -8,14 +8,18 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "resolveJsonModule": true,
     "isolatedModules": true,
     "types": ["vite/client"]
   },
   "include": [
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "src/**/*.d.ts",
-    "vite.config.ts"
+    "src/react-app/**/*.ts",
+    "src/react-app/**/*.tsx",
+    "src/react-app/**/*.d.ts",
+    "vite.config.mts"
+  ],
+  "exclude": [
+    "src/worker",
+    "worker-configuration.d.ts",
+    "test"
   ]
 }

@@ -3,11 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "deploy": "wrangler deploy",
-    "dev": "wrangler dev",
-    "start": "wrangler dev",
-    "test": "vitest",
-    "cf-typegen": "wrangler types"
+  "dev": "vite dev",
+  "build": "vite build",
+  "preview": "npm run build && vite preview",
+  "deploy": "npm run build && wrangler deploy",
+  "test": "vitest",
+  "cf-typegen": "wrangler types"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.42.3",
