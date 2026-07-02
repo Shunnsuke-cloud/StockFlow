@@ -92,11 +92,23 @@ h1 {
   color: #dc2626;
 }
 
-.product-section {
+.product-section,
+.form-section {
   padding: 28px;
   border-radius: 16px;
   background: #ffffff;
   box-shadow: 0 8px 24px rgb(15 23 42 / 8%);
+}
+
+.form-section {
+  margin-bottom: 24px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
 }
 
 .section-header h2 {
@@ -175,6 +187,52 @@ th {
   color: #b91c1c;
 }
 
+.secondary-button {
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #334155;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.product-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.product-form label {
+  display: grid;
+  gap: 8px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.product-form input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.product-form input:focus {
+  outline: 2px solid #99f6e4;
+  border-color: #0f766e;
+}
+
+.form-submit-button {
+  justify-self: start;
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
 @media (max-width: 640px) {
   .app {
     padding: 24px 16px;
@@ -185,11 +243,13 @@ th {
     flex-direction: column;
   }
 
-  .summary-grid {
+  .summary-grid,
+  .product-form {
     grid-template-columns: 1fr;
   }
 
-  .product-section {
+  .product-section,
+  .form-section {
     padding: 20px;
   }
 }

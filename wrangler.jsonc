@@ -1,6 +1,14 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "stockflow",
-  "compatibility_date": "2026-06-30",
-  "main": "./src/worker/index.ts"
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "stockflow",
+	"main": "./src/worker/index.ts",
+	"compatibility_date": "2026-06-30",
+	"d1_databases": [
+		{
+			"binding": "stockflow_db",
+			"database_name": "stockflow-db",
+			"database_id": "ca57a57c-0113-42f6-a6af-6f5b5576af10",
+			"remote": true
+		}
+	]
 }
