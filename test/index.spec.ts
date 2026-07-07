@@ -4,6 +4,7 @@ import worker from '../src'
 
 const resetProductsTable = async () => {
   await env.stockflow_db.batch([
+    env.stockflow_db.prepare('DROP TABLE IF EXISTS inventory_logs'),
     env.stockflow_db.prepare('DROP TABLE IF EXISTS products'),
     env.stockflow_db.prepare(`
       CREATE TABLE products (
@@ -20,6 +21,27 @@ const resetProductsTable = async () => {
     env.stockflow_db.prepare('CREATE INDEX idx_products_sku ON products(sku)'),
     env.stockflow_db.prepare(
       'CREATE INDEX idx_products_category ON products(category)',
+    ),
+    env.stockflow_db.prepare(`
+      CREATE TABLE inventory_logs (
+        id TEXT PRIMARY KEY,
+        product_id TEXT NOT NULL,
+        product_name TEXT NOT NULL,
+        sku TEXT NOT NULL,
+        type TEXT NOT NULL CHECK (type IN ('in', 'out')),
+        quantity INTEGER NOT NULL CHECK (quantity > 0),
+        stock_before INTEGER NOT NULL CHECK (stock_before >= 0),
+        stock_after INTEGER NOT NULL CHECK (stock_after >= 0),
+        note TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+      )
+    `),
+    env.stockflow_db.prepare(
+      'CREATE INDEX idx_inventory_logs_product_id ON inventory_logs(product_id)',
+    ),
+    env.stockflow_db.prepare(
+      'CREATE INDEX idx_inventory_logs_created_at ON inventory_logs(created_at)',
     ),
   ])
 }
@@ -98,5 +120,45 @@ describe('StockFlow API', () => {
     const emptyProducts = await emptyListResponse.json<unknown[]>()
 
     expect(emptyProducts).toHaveLength(0)
+  })
+
+  it('registers inventory movement and updates product stock', async () => {
+    const createResponse = await fetchWorker('/api/products', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Mouse',
+        sku: 'MOUSE-001',
+        category: 'Peripherals',
+        stockQuantity: 10,
+        minimumStock: 5,
+      }),
+    })
+    const created = await createResponse.json<{ id: string }>()
+
+    const movementResponse = await fetchWorker('/api/inventory-logs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        productId: created.id,
+        type: 'out',
+        quantity: 3,
+        note: 'Sample shipment',
+      }),
+    })
+    const movement = await movementResponse.json<{
+      product: { stockQuantity: number }
+      log: { stockBefore: number; stockAfter: number }
+    }>()
+
+    expect(movementResponse.status).toBe(201)
+    expect(movement.product.stockQuantity).toBe(7)
+    expect(movement.log.stockBefore).toBe(10)
+    expect(movement.log.stockAfter).toBe(7)
+
+    const logsResponse = await fetchWorker('/api/inventory-logs')
+    const logs = await logsResponse.json<unknown[]>()
+
+    expect(logs).toHaveLength(1)
   })
 })
